@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>FolderProof · 文件夹核对</title>
+<style>
+:root{--ink:#172e34;--muted:#50666b;--line:#dce5e2;--accent:#066852;--bg:#f5f8f6;--mint:#e6f4ed;--orange:#9a510e;--red:#a9352a;font:15px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{display:inline-flex;justify-content:center;align-items:center;gap:7px;font-size:14px;line-height:1.5;font-weight:590;border-radius:9px;padding:9px 15px;border:1px solid #ccd8d4;background:white;transition:background .15s,border-color .15s}
+button:hover{background:#f0f6f2;border-color:#9cb6ad}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #71aaeb;outline-offset:3px}
+[hidden]{display:none!important}
+svg{flex-shrink:0;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+header{border-bottom:1px solid var(--line);background:white}
+.wrap{max-width:1120px;margin:auto;width:92%}
+.bar,.row,.tools,.space{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar,.space{justify-content:space-between}
+.bar{height:72px;flex-wrap:nowrap}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;letter-spacing:-.8px;font-weight:740}
+.brand svg{color:white;background:var(--accent);padding:7px;border-radius:10px}
+.muted,small{color:var(--muted)}
+small,.small{font-size:13px}
+.privacy{display:flex;align-items:center;gap:6px;color:var(--accent);padding-right:12px;font-size:13px}
+main{padding:40px 0 0}
+.intro{margin-bottom:22px;align-items:end}
+h1{font-size:clamp(27px,3vw,36px);letter-spacing:-.7px;line-height:1.27;font-weight:720;margin-bottom:8px}
+h2{font-size:18px;letter-spacing:-.2px}
+.ghost{background:none;border-color:transparent;color:var(--accent);padding:6px 10px}
+.primary{background:var(--accent);border-color:var(--accent);color:white}
+.primary:hover{background:#065543}
+.slim{font-size:13px;padding:6px 10px}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 3px #26453b04}
+.card{padding:22px 24px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:12px;border-top:3px solid #287967}
+.card.copy{border-top-color:#7383ac}
+.card.drag{outline:3px solid var(--accent);background:#ebf9f2}
+.card .row{flex-wrap:nowrap}
+.mark{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--mint);color:var(--accent);flex-shrink:0}
+.copy .mark{background:#eef1f9;color:#4c6096}
+.description{font-size:14px;color:var(--muted);min-height:22px;overflow-wrap:anywhere;max-width:100%;flex:1}
+.card .row+div{width:100%}
+.name{font-weight:650;color:var(--ink);font-size:15px}
+.tools{gap:8px}
+.kicker{font-size:11px;letter-spacing:1.7px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.panel{margin-top:20px;overflow:hidden}
+.panel-head{padding:20px 24px}
+[id=message]{margin-top:14px;background:#fff1ec;color:var(--red);padding:13px;border-radius:10px;overflow-wrap:anywhere}
+[id=progress]{margin-top:16px}
+progress{display:block;width:100%;height:8px;accent-color:var(--accent);margin-top:8px}
+.guide{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;padding:22px 24px;background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:20px}
+.guide article{display:flex;gap:11px;align-items:flex-start;min-width:0}
+.guide article+article{border-left:1px solid var(--line);padding-left:22px}
+.guide svg{color:var(--accent);margin-top:3px}
+.guide p{font-size:13px;margin-top:5px;color:var(--muted)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}
+.tabs button{font-size:13px;padding:6px 11px;border-color:var(--line);font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.tabs .num{font-variant-numeric:tabular-nums;font-weight:660}
+.filters{padding:0 24px 16px}
+input[type=search]{border:1px solid #cedbd4;border-radius:8px;padding:7px 11px;font-size:13px;width:min(100%,220px)}
+table{border-collapse:collapse;font-size:14px;text-align:left;width:100%;table-layout:fixed}
+th,td{padding:12px 14px}
+tr{border-top:1px solid #e5ece8}
+th{font-weight:590;color:var(--muted);background:var(--bg);font-size:13px}
+th:first-child,td:first-child{padding-left:24px}
+th:last-child,td:last-child{padding-right:24px}
+td{overflow-wrap:anywhere}
+td:first-child{white-space:pre-wrap;unicode-bidi:isolate}
+td.bytes,th.bytes{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:15%}
+td.status,th.status{width:16%}
+td.notes,th.notes{width:19%}
+.badge{font-size:12px;background:#edf2f1;color:var(--muted);font-weight:550;border-radius:6px;padding:3px 8px;display:inline-block}
+.same,.listed{background:#e3f4e9;color:#116343}
+.missing{color:var(--red);background:#fce9e7}
+.added{color:#335ca1;background:#ebf2ff}
+.changed,.attention{color:var(--orange);background:#fdf1df}
+tr:hover td{background:#fbfdfc}
+.notes .badge{cursor:default}
+#noRows{padding:30px;text-align:center}
+.pagination{padding:14px 24px;border-top:1px solid var(--line);font-size:13px}
+details{margin:22px 0;color:var(--muted);font-size:13px}
+summary{cursor:pointer;font-weight:580;color:var(--ink)}
+details p{margin:9px 0}
+footer{border-top:1px solid var(--line);padding:17px 0 25px;font-size:12px;color:var(--muted)}
+@media(max-width:830px){.panes{gap:12px}.card{padding:17px}.guide{gap:14px;padding:16px}.guide article+article{padding-left:14px}.filters,.panel-head{padding-left:16px;padding-right:16px}th,td{padding:10px 6px}td:first-child,th:first-child{padding-left:14px}td:last-child,th:last-child{padding-right:14px}}
+@media(max-width:690px){.bar{height:60px}.privacy{display:none}main{padding-top:25px}.panes,.guide{grid-template-columns:1fr}.guide article+article{padding:13px 0 0;border-left:0;border-top:1px solid var(--line)}.intro{margin-bottom:12px}.intro p{font-size:14px}.card{gap:9px}.panel-head{padding:16px}input[type=search]{width:100%}table,tbody{display:block}thead{display:none}tr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 15px}td,td:first-child,td:last-child{padding:0}td:first-child{width:100%;font-weight:570}td.status,td.notes,td.bytes{font-size:12px;width:auto}td.bytes:before{content:attr(data-label) " ";color:var(--muted)}.pagination{padding:14px}.brand{font-size:19px}.badge{padding:2px 6px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M4 5h5l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="m8 14 2.5 2.5L16 11"/></symbol>
+<symbol id="twin" viewBox="0 0 24 24"><rect x="7" y="7" width="14" height="14" rx="2"/><path d="M16 4v-.3A1.7 1.7 0 0 0 14.3 2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2"/><path d="M11 12h6m-6 4h4"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="M12 2 3 5v6c0 6 6 10 9 11 3-1 9-5 9-11V5Z"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4"/></symbol>
+<symbol id="diff" viewBox="0 0 24 24"><path d="m15 4 5 5H4m5 11-5-5h16"/></symbol>
+</defs></svg>
+<header><div class="wrap bar"><div class="brand"><svg width="37" height="37" aria-hidden="true"><use href="#folder"/></svg>FolderProof</div>
+<div class="row"><span class="privacy"><svg width="17" height="17" aria-hidden="true"><use href="#tick"/></svg><span data-t="local"></span></span><button id="language" class="slim">English</button></div></div></header>
+<main class="wrap">
+<section class="space intro"><div><h1 data-t="title"></h1><p class="muted" data-t="lead"></p></div>
+<div class="tools"><button id="demo" class="slim" data-t="demo"></button><button id="reset" class="ghost slim" data-t="reset" hidden></button></div></section>
+<noscript>请启用 JavaScript。 Please enable JavaScript.</noscript>
+<div class="panes">
+<section class="card" id="cardA">
+<div class="row"><div class="mark"><svg width="28" height="28" aria-hidden="true"><use href="#folder"/></svg></div><div><div class="kicker" data-t="stepA"></div><h2 data-t="source"></h2></div></div>
+<div class="description" id="summaryA"></div>
+<div class="tools"><button class="primary" id="pickA" data-t="pick"></button><button id="load" data-t="load"></button></div>
+<input hidden id="inputA" type="file" webkitdirectory multiple><input hidden id="json" type="file" accept=".json,application/json">
+</section>
+<section class="card copy" id="cardB">
+<div class="row"><div class="mark"><svg width="27" height="27" aria-hidden="true"><use href="#twin"/></svg></div><div><div class="kicker" data-t="stepB"></div><h2 data-t="target"></h2></div></div>
+<div class="description" id="summaryB"></div>
+<div class="tools"><button class="primary" id="pickB" data-t="pick"></button><button class="ghost" id="clearB" data-t="clear" hidden></button></div>
+<input hidden id="inputB" type="file" webkitdirectory multiple>
+</section>
+</div>
+<div id="progress" hidden><div class="space"><span id="workLabel" class="small" role="status"></span><button class="slim" id="cancel" data-t="cancel"></button></div><progress id="meter" max="1" value="0"></progress></div>
+<p id="message" role="alert" hidden></p>
+<div class="guide" id="guide">
+<article><svg width="21" height="21" aria-hidden="true"><use href="#file"/></svg><div><b data-t="guide1"></b><p data-t="body1"></p></div></article>
+<article><svg width="21" height="21" aria-hidden="true"><use href="#diff"/></svg><div><b data-t="guide2"></b><p data-t="body2"></p></div></article>
+<article><svg width="21" height="21" aria-hidden="true"><use href="#tick"/></svg><div><b data-t="guide3"></b><p data-t="body3"></p></div></article>
+</div>
+<section class="panel" id="panel" hidden>
+<div class="space panel-head"><div role="status"><h2 id="resultTitle"></h2><p class="muted small" id="resultSub"></p></div>
+<div class="tools"><button class="slim" id="save" data-t="save"></button><button class="primary slim" id="csv" data-t="csv"></button></div></div>
+<div class="space filters"><div class="tabs" id="tabs"></div><input type="search" id="search"></div>
+<table><thead><tr><th data-t="path"></th><th class="status" data-t="status"></th><th class="bytes" data-t="srcBytes"></th><th class="bytes" data-t="dstBytes" id="dstHead"></th><th class="notes" data-t="notes"></th></tr></thead><tbody id="rows"></tbody></table>
+<p id="noRows" class="muted" data-t="noRows" hidden></p>
+<div class="space pagination"><span id="range"></span><div class="tools" id="pager"><button class="slim" id="prev" data-t="prev"></button><button class="slim" id="next" data-t="next"></button></div></div>
+</section>
+<details><summary data-t="rules"></summary><p data-t="rule1"></p><p data-t="rule2"></p><p data-t="rule3"></p><p data-t="rule4"></p></details>
+</main>
+<footer class="space wrap"><span>FolderProof 1.0.0 · MIT</span><span data-t="foot"></span></footer>
+<!-- APP -->
+</body>
+</html>
